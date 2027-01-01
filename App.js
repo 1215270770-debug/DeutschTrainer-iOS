@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { SafeAreaView, View, Text, Pressable, StyleSheet, ActivityIndicator, BackHandler } from 'react-native';
 import { WebView } from 'react-native-webview';
 
-const APP_URL = 'https://ais-dev-4rzcw64ffenikhditbeurr-711856261975.europe-west2.run.app';
+const APP_URL = 'https://deutsche.1215270770.workers.dev/';
 
 export default function App() {
   const [loading, setLoading] = useState(true);
