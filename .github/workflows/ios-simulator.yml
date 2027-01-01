@@ -1,4 +1,4 @@
-name: iOS Simulator Build
+name: iOS Build
 
 on:
   workflow_dispatch:
@@ -11,19 +11,20 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Select Xcode
-        run: |
-          xcodebuild -version
-          xcrun simctl list devices available
+        run: xcodebuild -version
+
       - name: Find Xcode project
         id: project
         run: |
           PROJECT=$(find . -maxdepth 4 -name '*.xcodeproj' -print -quit)
           if [ -z "$PROJECT" ]; then
-            echo "No .xcodeproj found. Upload the starter project first."
+            echo "No .xcodeproj found."
             exit 1
           fi
           echo "path=$PROJECT" >> "$GITHUB_OUTPUT"
+
       - name: Build for iOS Simulator
         run: |
           xcodebuild -project "${{ steps.project.outputs.path }}" \
@@ -31,10 +32,38 @@ jobs:
             -sdk iphonesimulator \
             -configuration Debug \
             -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build/DerivedData \
+            -derivedDataPath build/SimulatorDerivedData \
             CODE_SIGNING_ALLOWED=NO build
+
+      - name: Build unsigned iPhone app
+        run: |
+          xcodebuild -project "${{ steps.project.outputs.path }}" \
+            -scheme DeutschTrainer \
+            -sdk iphoneos \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DeviceDerivedData \
+            CODE_SIGNING_ALLOWED=NO build
+
+      - name: Package unsigned IPA for on-device signing
+        run: |
+          APP="build/DeviceDerivedData/Build/Products/Release-iphoneos/DeutschTrainer.app"
+          test -d "$APP"
+          mkdir -p build/ipa/Payload
+          cp -R "$APP" build/ipa/Payload/
+          cd build/ipa
+          /usr/bin/zip -qry ../../DeutschTrainer-unsigned.ipa Payload
+          cd ../..
+
+      - name: Upload iPhone IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeutschTrainer-iPhone-IPA-unsigned
+          path: DeutschTrainer-unsigned.ipa
+          if-no-files-found: error
+
       - name: Upload simulator app
         uses: actions/upload-artifact@v4
         with:
           name: DeutschTrainer-iOS-Simulator
-          path: build/DerivedData/Build/Products/Debug-iphonesimulator/*.app
+          path: build/SimulatorDerivedData/Build/Products/Debug-iphonesimulator/*.app
