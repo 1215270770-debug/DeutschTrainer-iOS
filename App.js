@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { SafeAreaView, View, Text, Pressable, StyleSheet, ActivityIndicator, BackHandler } from 'react-native';
 import { WebView } from 'react-native-webview';
 
-const APP_URL = 'https://victordeutsch.netlify.app';
+const APP_URL = 'https://ais-dev-4rzcw64ffenikhditbeurr-711856261975.europe-west2.run.app';
 
 export default function App() {
   const [loading, setLoading] = useState(true);
@@ -20,7 +20,7 @@ export default function App() {
   return (
     <SafeAreaView style={styles.root}>
       <View style={styles.header}>
-        <Text style={styles.brand}>🇩🇪 DeutschTrainer</Text>
+        <Text style={styles.brand}>DeutschTrainer</Text>
         <Text style={styles.subtitle}>德语学习工作台</Text>
         <View style={styles.actions}>
           <Pressable style={styles.action} onPress={() => webview?.reload()}>
@@ -46,6 +46,8 @@ export default function App() {
           allowsBackForwardNavigationGestures
           setSupportMultipleWindows={false}
           sharedCookiesEnabled
+          thirdPartyCookiesEnabled
+          originWhitelist={['https://*', 'http://*']}
         />
       </View>
     </SafeAreaView>
