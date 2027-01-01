@@ -1,0 +1,40 @@
+name: iOS Simulator Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Select Xcode
+        run: |
+          xcodebuild -version
+          xcrun simctl list devices available
+      - name: Find Xcode project
+        id: project
+        run: |
+          PROJECT=$(find . -maxdepth 4 -name '*.xcodeproj' -print -quit)
+          if [ -z "$PROJECT" ]; then
+            echo "No .xcodeproj found. Upload the starter project first."
+            exit 1
+          fi
+          echo "path=$PROJECT" >> "$GITHUB_OUTPUT"
+      - name: Build for iOS Simulator
+        run: |
+          xcodebuild -project "${{ steps.project.outputs.path }}" \
+            -scheme DeutschTrainer \
+            -sdk iphonesimulator \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO build
+      - name: Upload simulator app
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeutschTrainer-iOS-Simulator
+          path: build/DerivedData/Build/Products/Debug-iphonesimulator/*.app
